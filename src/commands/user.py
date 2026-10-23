@@ -3,7 +3,7 @@ import pdb
 import pandas as pd
 import tqdm
 import typer
-from requests import Session
+from requests import Response, Session
 from requests.exceptions import HTTPError
 from rich import print
 
@@ -22,6 +22,21 @@ from src.utils import (
 )
 
 app = typer.Typer(name="user")
+
+
+def api_error_message(response: Response) -> str:
+    try:
+        body = response.json()
+    except ValueError:
+        return response.text.strip() or f"HTTP {response.status_code}"
+
+    if isinstance(body, dict):
+        message = str(body.get("message") or body.get("error") or "").strip()
+        code = str(body.get("code") or "").strip()
+        if message:
+            return f"{code} ({response.status_code}): {message}" if code else message
+
+    return f"HTTP {response.status_code}"
 
 
 class User:
@@ -185,6 +200,28 @@ class User:
         except HTTPError as e:
             print(e)
             print_error_panel("Http Error Experienced Here")
+            return None
+
+    @api_caller
+    @staticmethod
+    def get_users_by_type(user_type: str, **kwargs) -> dict | list | None:
+        session: Session = kwargs["session"]
+        token: str = kwargs["token"]
+        root_url: str = kwargs["root_url"]
+
+        try:
+            response = session.get(
+                f"{root_url.rstrip('/')}/user/by-type",
+                headers=get_headers(token),
+                params={"bp_type": user_type},
+            )
+            response.raise_for_status()
+            return response.json()
+        except HTTPError as e:
+            print_error_panel(api_error_message(e.response) if e.response else str(e))
+            return None
+        except Exception as e:
+            print_error_panel(str(e))
             return None
 
     @staticmethod
@@ -484,3 +521,44 @@ def get_complete_payments(
 @app.command("get-voters")
 def get_eligible_voters() -> None:
     User.get_voters_eligibility()
+
+
+BP_TYPES = (
+    "registered-statistician",
+    "fellows",
+    "student-member",
+)
+
+
+@app.command("by-type", help="Get users filtered by bp_type.")
+def get_users_by_type(
+    user_type: str = typer.Argument(
+        ...,
+        help=f"bp_type to filter by. Known: {', '.join(BP_TYPES)} (others may exist).",
+    ),
+    filename: str | None = typer.Option(
+        None,
+        "--filename",
+        "-f",
+        help="Output filename (defaults to by-type-<type>).",
+    ),
+    fmt: OutputFormat = typer.Option(
+        OutputFormat.csv,
+        "--format",
+        "-fmt",
+        help="Format to save output to",
+    ),
+):
+    data = User.get_users_by_type(user_type=user_type)
+    if data is None:
+        raise typer.Exit(code=1)
+
+    if isinstance(data, dict) and "data" in data:
+        data = data["data"]
+
+    save_dataframe(
+        data=data,
+        filename=filename,
+        default_name=f"by-type-{user_type}",
+        output_format=fmt,
+    )
