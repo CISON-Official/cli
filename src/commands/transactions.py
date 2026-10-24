@@ -293,8 +293,8 @@ def get_people_that_paid_for_preconference_and_conference(
             data["amount"] = amount
             data["order_number"] = row["order_number"]
 
-            _datetime = [j['datetime'] for _, j in row.dates.items()]
-            data['dates'] = _datetime
+            _datetime = [j["datetime"] for _, j in row.dates.items()]
+            data["dates"] = _datetime
 
             all_data.append(data)
         return all_data
@@ -317,12 +317,16 @@ def get_people_that_paid_for_preconference_and_conference(
     raw_results = asyncio.run(main())
 
     data = [pd.DataFrame(res) for res in raw_results if res]
-    get_cached_user_info = create_disk_cached_function(
-        User.all_info_about_users, cache_directory=".user_data_cache"
-    )
-    all_users = pd.DataFrame(get_cached_user_info()["data"])
-    print(all_users.head())
-    all_users.to_csv("running.csv")
+    # get_cached_user_info = create_disk_cached_function(
+    #     User.all_info_about_users, cache_directory=".user_data_cache"
+    # )
+    # x = get_cached_user_info()
+    # import pdb
+    # pdb.set_trace()
+
+    # all_users = pd.DataFrame(x["data"])
+    # print(all_users.head())
+    # all_users.to_csv("running.csv")
 
     df = pd.concat(data, axis=0)
     # df.to_csv("crasy.csv")
