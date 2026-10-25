@@ -6,6 +6,7 @@ from rich.console import Console
 from rich.table import Table
 
 from src.commands.certificates import app as certificate_app
+from src.commands.complete import app as complete_app
 from src.commands.fellowship import app as fellowship_app
 from src.commands.member_id import app as memberid_app
 from src.commands.transactions import app as transaction_app
@@ -37,6 +38,7 @@ app = typer.Typer(
 )
 
 app.add_typer(user_app)
+app.add_typer(complete_app)
 app.add_typer(send_app)
 app.add_typer(email_app)
 app.add_typer(memberid_app)
