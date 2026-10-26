@@ -1,3 +1,7 @@
+import csv
+from datetime import UTC, datetime
+from pathlib import Path
+
 import typer
 from requests import Response, Session
 from requests.exceptions import HTTPError
@@ -54,6 +58,22 @@ class Complete:
             print_error_panel(str(e))
             return None
 
+    @staticmethod
+    def save_failed_profiles(failed: list[int], user_type: str, path: Path) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        exists = path.exists()
+        with path.open("a", newline="", encoding="utf-8") as file:
+            writer = csv.DictWriter(
+                file, fieldnames=["bp_type", "user_id", "timestamp"]
+            )
+            if not exists:
+                writer.writeheader()
+            timestamp = datetime.now(UTC).isoformat()
+            for user_id in failed:
+                writer.writerow(
+                    {"bp_type": user_type, "user_id": user_id, "timestamp": timestamp}
+                )
+
     @api_caller
     @staticmethod
     def get_user_profile(user_id: int, **kwargs) -> dict | None:
@@ -96,22 +116,45 @@ def get_users_by_type(
         "-fmt",
         help="Format to save output to",
     ),
+    retries: int = typer.Option(
+        3, "--retries", "-r", help="Number of passes over failed user IDs."
+    ),
+    failed_file: Path = typer.Option(
+        Path("failed-complete-profiles.csv"),
+        "--failed-file",
+        help="CSV file where user IDs that failed all retries are recorded.",
+    ),
 ):
     user_ids = Complete.get_users_by_type(user_type=user_type)
     if user_ids is None:
         raise typer.Exit(code=1)
 
     profiles: list[dict] = []
-    failed: list[int] = []
+    pending = list(user_ids)
 
-    for user_id in user_ids:
-        profile = Complete.get_user_profile(user_id=user_id)
-        if profile is None:
-            failed.append(user_id)
-            continue
-        if "user_id" not in profile:
-            profile["user_id"] = user_id
-        profiles.append(profile)
+    for attempt in range(1, max(retries, 1) + 1):
+        if not pending:
+            break
+
+        print(
+            f"[cyan]Profile pass {attempt}/{max(retries, 1)}: {len(pending)} user(s)[/cyan]"
+        )
+        next_pending: list[int] = []
+
+        for user_id in pending:
+            try:
+                profile = Complete.get_user_profile(user_id=user_id)
+            except Exception:
+                profile = None
+
+            if profile is None:
+                next_pending.append(user_id)
+                continue
+            if "user_id" not in profile:
+                profile["user_id"] = user_id
+            profiles.append(profile)
+
+        pending = next_pending
 
     if profiles:
         save_dataframe(
@@ -122,9 +165,11 @@ def get_users_by_type(
         )
 
     print(f"[green]{len(profiles)} profile(s) retrieved[/green]")
-    if failed:
+    if pending:
+        Complete.save_failed_profiles(pending, user_type, failed_file)
         print_error_panel(
-            f"Failed to retrieve {len(failed)} profile(s): {', '.join(map(str, failed))}",
+            f"{len(pending)} profile(s) failed after {max(retries, 1)} pass(es). "
+            f"Saved to {failed_file.resolve()}",
             title="Failed Profiles",
         )
         raise typer.Exit(code=1)
