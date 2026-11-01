@@ -28,3 +28,4 @@ data
 test.py
 .cison
 *.sh
+*.pdf
