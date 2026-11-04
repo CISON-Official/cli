@@ -54,6 +54,7 @@ class Settings:
     CLOUDFLARE_MAIN_DOMAIN = ""
     CLOUDFLARE_IP_ADDRESS = ""
     CLOUDFLARE_SUBDOMAIN = ""
+    CERT_AUTH_KEY = ""
     UPLOAD_ID = ""
     MAILINGLIST_LIMIT = ""
     TEST_USEREMAIL_1 = ""
