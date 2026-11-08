@@ -7,6 +7,9 @@ import random
 import string
 import hashlib
 
+import ssl
+from requests import Session
+
 from src.commands.certificates.conference import app as conference_app
 from src.commands.certificates.fellowship import app as fellowship_app
 from src.commands.certificates.membership import app as membership_app
