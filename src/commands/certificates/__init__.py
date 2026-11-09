@@ -21,6 +21,24 @@ from src.commands.certificates.student import app as student_app
 from src.utils import get_headers
 
 app = typer.Typer(name="certificates")
+
+
+class Custom:
+
+    @staticmethod
+    @api_caller
+    def certification(
+        name: str,
+        user_name: str,
+        user_email: str,
+        certificate: Path = typer.Argument(
+            ..., exists=True, file_okay=True, dir_okay=False, readable=True
+        ),
+        **kwargs,
+    ) -> None:
+        pass
+
+
 app.add_typer(membership_app)
 app.add_typer(prs_app)
 app.add_typer(preconference_app)
