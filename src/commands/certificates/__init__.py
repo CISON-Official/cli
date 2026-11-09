@@ -36,7 +36,24 @@ class Custom:
         ),
         **kwargs,
     ) -> None:
-        pass
+        session: Session = kwargs["session"]
+        token: str = kwargs["token"]
+        root_url: str = kwargs["root_url"]
+
+        mime_type, _ = mimetypes.guess_type(certificate)
+        mime_type = (
+            mime_type or "application/pdf"
+        )  # Fallback to application/pdf or image/png
+
+        cert_key = str(setting.CERT_AUTH_KEY).encode()
+        message = (
+            "".join([str(uuid.uuid4()) for _ in range(2)])
+            .replace("-", random.choice(list(string.ascii_letters)))
+            .encode()
+        )
+        hmac_key = hmac.new(cert_key, message, hashlib.sha256).hexdigest()
+
+        print(name, user_name, user_email, certificate, setting.CERT_AUTH_KEY)
 
 
 app.add_typer(membership_app)
