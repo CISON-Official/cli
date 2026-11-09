@@ -10,12 +10,15 @@ import hashlib
 import ssl
 from requests import Session
 
+from src.config import setting
+from src.decorators import api_caller
 from src.commands.certificates.conference import app as conference_app
 from src.commands.certificates.fellowship import app as fellowship_app
 from src.commands.certificates.membership import app as membership_app
 from src.commands.certificates.preconference import app as preconference_app
 from src.commands.certificates.prs import app as prs_app
 from src.commands.certificates.student import app as student_app
+from src.utils import get_headers
 
 app = typer.Typer(name="certificates")
 app.add_typer(membership_app)
