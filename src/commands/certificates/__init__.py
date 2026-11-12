@@ -55,6 +55,36 @@ class Custom:
 
         print(name, user_name, user_email, certificate, setting.CERT_AUTH_KEY)
 
+        with open(certificate, "rb") as cert_file:
+            response = session.post(
+                root_url + "certification/create",
+                data=dict(
+                    name=str(name),
+                    cert_key=message.decode("utf-8"),
+                    hmac_key=str(hmac_key),
+                    user_name=str(user_name),
+                    user_email=str(user_email),
+                ),
+                files={"certificate_file": cert_file},
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    # "Content-Type": "application/json",
+                },
+            )
+            if response.ok:
+                resp = response.json()
+                print(f"""
+                Certificate has been uploaded for {resp['user_name']}. The details include:
+                    - Certificate Name: {resp['cert_name']}
+                    - Certificate Email: {resp['user_email']}
+                    - Certificate key: {resp['key']}
+                    - Certificate Index: {resp['id']}
+                """)
+                return
+            # logger.error(response.text)
+            print(f"Certificate did not upload\n{response.text}")
+            return
+
 
 app.add_typer(membership_app)
 app.add_typer(prs_app)
