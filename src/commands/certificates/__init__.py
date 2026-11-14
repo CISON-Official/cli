@@ -85,6 +85,28 @@ class Custom:
             print(f"Certificate did not upload\n{response.text}")
             return
 
+    @api_caller
+    def upload_certificate(
+        certificate: str,
+        *args,
+        **kwargs,
+    ) -> None:
+        session: Session = kwargs["session"]
+        token: str = kwargs["token"]
+        root_url: str = kwargs["root_url"]
+
+        response = session.post(
+            root_url + "certification/upload",
+            files=dict(certificate_file=open(certificate, "rb")),
+            headers=get_headers(token),
+        )
+        if response.ok:
+            print(response.text)
+            print("Created and sent the   certificates")
+            return
+        print(response.text)
+        return
+
 
 app.add_typer(membership_app)
 app.add_typer(prs_app)
