@@ -64,3 +64,21 @@ def silence_stdout():
     finally:
         sys.stdout.close()
         sys.stdout = old_stdout
+
+
+def retry(func: Callable) -> Callable:
+    no_of_times = 0
+
+    @wraps(func)
+    def wrapper(*args, **kwargs) -> None:
+        nonlocal no_of_times
+        try:
+            return func(*args, **kwargs)
+        except Exception:
+            if no_of_times <= 3:
+                no_of_times += 1
+                print(f"Retrying {no_of_times}...")
+                return wrapper(*args, **kwargs)
+            print("Exceeded the number of valid retrials\nMoving on")
+
+    return wrapper
