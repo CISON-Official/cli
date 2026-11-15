@@ -114,3 +114,9 @@ app.add_typer(preconference_app)
 app.add_typer(conference_app)
 app.add_typer(fellowship_app)
 app.add_typer(student_app)
+
+
+@app.command("upload", help="Command for creating custom certification")
+def certification(name: str, user_name: str, user_email: str, certificate: str) -> None:
+
+    Custom.certification(name, user_name, user_email, certificate)
