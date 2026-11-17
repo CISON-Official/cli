@@ -108,6 +108,7 @@ class Student:
             headers=get_headers(token),
             json={"member_id": member_id},
         )
+        print(response.json())
 
         if response.status_code == 409:
             console.print(
