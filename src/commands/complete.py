@@ -12,7 +12,7 @@ from src.gui.print import print_error_panel
 from src.types import OutputFormat
 from src.utils import get_headers, save_dataframe
 
-app = typer.Typer(name="complete")
+app = typer.Typer(name="complete", no_args_is_help=True)
 
 
 def api_error_message(response: Response) -> str:
