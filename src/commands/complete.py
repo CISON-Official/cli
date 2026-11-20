@@ -15,6 +15,13 @@ from src.utils import get_headers, save_dataframe
 app = typer.Typer(name="complete", no_args_is_help=True)
 
 
+BP_TYPES = (
+    "registered-statistician",
+    "fellows",
+    "student-member",
+)
+
+
 def api_error_message(response: Response) -> str:
     try:
         body = response.json()
