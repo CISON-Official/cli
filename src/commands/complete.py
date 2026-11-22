@@ -108,9 +108,16 @@ class Complete:
             return None
 
 
-@app.command("by-type", help="Get full profiles for all users of a bp_type.")
+@app.command(
+    "by-type",
+    help="Get full profiles for all users of a bp_type.",
+    no_args_is_help=True,
+)
 def get_users_by_type(
-    user_type: str = typer.Argument(..., help="bp_type to filter by."),
+    user_type: str = typer.Argument(
+        ...,
+        help=f"bp_type to filter by. Known: {', '.join(BP_TYPES)} (others may exist).",
+    ),
     filename: str | None = typer.Option(
         None,
         "--filename",
