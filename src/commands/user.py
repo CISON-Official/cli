@@ -21,7 +21,7 @@ from src.utils import (
     save_dataframe,
 )
 
-app = typer.Typer(name="user")
+app = typer.Typer(name="user", no_args_is_help=True)
 
 
 def api_error_message(response: Response) -> str:
@@ -530,7 +530,7 @@ BP_TYPES = (
 )
 
 
-@app.command("by-type", help="Get users filtered by bp_type.")
+@app.command("by-type", help="Get users filtered by bp_type.", no_args_is_help=True)
 def get_users_by_type(
     user_type: str = typer.Argument(
         ...,
