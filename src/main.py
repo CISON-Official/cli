@@ -11,6 +11,7 @@ from src.commands.fellowship import app as fellowship_app
 from src.commands.member_id import app as memberid_app
 from src.commands.transactions import app as transaction_app
 from src.commands.user import app as user_app
+from src.commands.lab import app as lab_app
 from src.config import (
     CONFIG_DIR,
     ENV_PATH,
@@ -45,6 +46,7 @@ app.add_typer(memberid_app)
 app.add_typer(certificate_app)
 app.add_typer(fellowship_app)
 app.add_typer(transaction_app)
+app.add_typer(lab_app)
 
 INTERNAL_REPO_URL = "git+ssh://git@github.com/CISON-Official/cli.git"
 
